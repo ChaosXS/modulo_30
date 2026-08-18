@@ -106,7 +106,9 @@ const Cart = () => {
         setStep('confirmation')
       }
     } catch {
-      setErrorMessage('Ocorreu um erro ao processar seu pedido. Tente novamente.')
+      setErrorMessage(
+        'Ocorreu um erro ao processar seu pedido. Tente novamente.'
+      )
     }
   }
 
@@ -145,9 +147,7 @@ const Cart = () => {
                 </S.CartList>
                 <S.TotalPrice>
                   <span>Valor total</span>
-                  <span>
-                    R$ {getTotalPrice().toFixed(2).replace('.', ',')}
-                  </span>
+                  <span>R$ {getTotalPrice().toFixed(2).replace('.', ',')}</span>
                 </S.TotalPrice>
                 {errorMessage && <S.Message>{errorMessage}</S.Message>}
                 <S.Button type="button" onClick={handleGoToDelivery}>

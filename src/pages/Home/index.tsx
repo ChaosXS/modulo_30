@@ -10,7 +10,10 @@ const Home = () => {
     return (
       <>
         <Header />
-        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+        <div
+          className="container"
+          style={{ padding: '80px 0', textAlign: 'center' }}
+        >
           <h3>Carregando restaurantes...</h3>
         </div>
       </>

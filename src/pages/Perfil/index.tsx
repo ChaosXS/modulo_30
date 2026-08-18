@@ -35,7 +35,10 @@ const Perfil = () => {
     return (
       <>
         <HeaderPerfil />
-        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+        <div
+          className="container"
+          style={{ padding: '80px 0', textAlign: 'center' }}
+        >
           <h3>Carregando restaurante...</h3>
         </div>
       </>
@@ -46,7 +49,10 @@ const Perfil = () => {
     return (
       <>
         <HeaderPerfil />
-        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+        <div
+          className="container"
+          style={{ padding: '80px 0', textAlign: 'center' }}
+        >
           <h3>Restaurante não encontrado</h3>
         </div>
       </>

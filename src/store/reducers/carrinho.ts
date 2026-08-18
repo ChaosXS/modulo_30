@@ -31,4 +31,4 @@ const carrinhoSlice = createSlice({
 })
 
 export const { adicionar, remover, setOpen, limpar } = carrinhoSlice.actions
-export default carrinhoSlice.reducer 
+export default carrinhoSlice.reducer
