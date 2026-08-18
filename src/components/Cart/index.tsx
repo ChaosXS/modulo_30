@@ -1,209 +1,279 @@
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../store'
-import { remover, setOpen } from '../../store/reducers/carrinho'
-
+import { setOpen, remover, limpar } from '../../store/reducers/carrinho'
+import { usePurchaseMutation } from '../../services/api'
 import * as S from './styles'
 
 const Cart = () => {
-  const { isOpen, itens } = useSelector((state: RootState) => state.carrinho)
   const dispatch = useDispatch()
+  const { isOpen, itens } = useSelector((state: RootState) => state.carrinho)
+  const [purchase, { isLoading, data }] = usePurchaseMutation()
 
-  const [step, setStep] = useState<'cart' | 'delivery' | 'payment' | 'success'>(
-    'cart'
-  )
+  const [step, setStep] = useState<
+    'cart' | 'delivery' | 'payment' | 'confirmation'
+  >('cart')
 
   const [receiver, setReceiver] = useState('')
-  const [address, setAddress] = useState('')
+  const [description, setDescription] = useState('')
   const [city, setCity] = useState('')
   const [zipCode, setZipCode] = useState('')
   const [number, setNumber] = useState('')
   const [complement, setComplement] = useState('')
 
-  const [cardOwner, setCardOwner] = useState('')
+  const [cardName, setCardName] = useState('')
   const [cardNumber, setCardNumber] = useState('')
-  const [cardCvv, setCardCvv] = useState('')
+  const [cardCode, setCardCode] = useState('')
   const [expiresMonth, setExpiresMonth] = useState('')
   const [expiresYear, setExpiresYear] = useState('')
 
+  const [errorMessage, setErrorMessage] = useState('')
+
+  if (!isOpen) return null
+
   const closeCart = () => {
     dispatch(setOpen(false))
-    setStep('cart')
-  }
-
-  const removeItem = (id: number) => {
-    dispatch(remover(id))
   }
 
   const getTotalPrice = () => {
-    return itens.reduce((acumulador, valorAtual) => {
-      return (acumulador += valorAtual.preco)
-    }, 0)
+    return itens.reduce((acc, current) => acc + current.preco, 0)
   }
 
-  const proceedToDelivery = () => {
-    if (itens.length === 0) return
+  const handleGoToDelivery = () => {
+    if (itens.length === 0) {
+      setErrorMessage('Seu carrinho está vazio.')
+      return
+    }
+    setErrorMessage('')
     setStep('delivery')
   }
 
-  const proceedToPayment = () => {
-    if (!receiver || !address || !city || !zipCode || !number) {
-      alert('Por favor, preencha todos os campos de endereço obrigatórios.')
+  const handleGoToPayment = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!receiver || !description || !city || !zipCode || !number) {
+      setErrorMessage(
+        'Por favor, preencha todos os campos obrigatórios da entrega.'
+      )
       return
     }
+    setErrorMessage('')
     setStep('payment')
   }
 
-  const finishOrder = () => {
+  const handleCheckout = async (e: React.FormEvent) => {
+    e.preventDefault()
     if (
-      !cardOwner ||
+      !cardName ||
       !cardNumber ||
-      !cardCvv ||
+      !cardCode ||
       !expiresMonth ||
       !expiresYear
     ) {
-      alert('Por favor, preencha todos os dados do cartão.')
+      setErrorMessage('Por favor, preencha todos os campos do cartão.')
       return
     }
-    setStep('success')
+
+    setErrorMessage('')
+
+    try {
+      const res = await purchase({
+        products: itens.map((item) => ({ id: item.id, price: item.preco })),
+        delivery: {
+          receiver,
+          address: {
+            description,
+            city,
+            zipCode,
+            number: Number(number),
+            complement
+          }
+        },
+        payment: {
+          card: {
+            name: cardName,
+            number: cardNumber,
+            code: Number(cardCode),
+            expires: {
+              month: Number(expiresMonth),
+              year: Number(expiresYear)
+            }
+          }
+        }
+      }).unwrap()
+
+      if (res.orderId) {
+        dispatch(limpar())
+        setStep('confirmation')
+      }
+    } catch {
+      setErrorMessage('Ocorreu um erro ao processar seu pedido. Tente novamente.')
+    }
+  }
+
+  const handleFinish = () => {
+    setStep('cart')
+    dispatch(setOpen(false))
   }
 
   return (
-    <S.CartContainer className={isOpen ? 'is-open' : ''}>
+    <>
       <S.Overlay onClick={closeCart} />
-      <S.Sidebar>
+      <S.CartContainer>
         {step === 'cart' && (
           <>
             {itens.length > 0 ? (
               <>
-                <ul>
+                <S.CartList>
                   {itens.map((item) => (
                     <S.CartItem key={item.id}>
                       <img src={item.foto} alt={item.nome} />
                       <div>
                         <h3>{item.nome}</h3>
-                        <span>R$ {item.preco.toFixed(2)}</span>
+                        <span>
+                          R$ {item.preco.toFixed(2).replace('.', ',')}
+                        </span>
                       </div>
-                      <button type="button" onClick={() => removeItem(item.id)}>
+                      <button
+                        type="button"
+                        onClick={() => dispatch(remover(item.id))}
+                        title="Remover item"
+                      >
                         🗑️
                       </button>
                     </S.CartItem>
                   ))}
-                </ul>
-                <S.Prices>
-                  <p>Valor total</p>
-                  <p>R$ {getTotalPrice().toFixed(2)}</p>
-                </S.Prices>
-                <S.Button onClick={proceedToDelivery}>
+                </S.CartList>
+                <S.TotalPrice>
+                  <span>Valor total</span>
+                  <span>
+                    R$ {getTotalPrice().toFixed(2).replace('.', ',')}
+                  </span>
+                </S.TotalPrice>
+                {errorMessage && <S.Message>{errorMessage}</S.Message>}
+                <S.Button type="button" onClick={handleGoToDelivery}>
                   Continuar com a entrega
                 </S.Button>
               </>
             ) : (
-              <p className="empty-text">
-                O carrinho está vazio, adicione algum prato para continuar
-              </p>
+              <>
+                <S.Message>O carrinho está vazio.</S.Message>
+                <S.Button type="button" onClick={closeCart}>
+                  Voltar para os restaurantes
+                </S.Button>
+              </>
             )}
           </>
         )}
 
         {step === 'delivery' && (
-          <>
-            <h3>Entrega</h3>
+          <S.FormContainer onSubmit={handleGoToPayment}>
+            <S.Title>Entrega</S.Title>
             <S.InputGroup>
-              <label htmlFor="receiver">Quem irá receber</label>
+              <label htmlFor="receiver">Quem vai receber</label>
               <input
-                type="text"
                 id="receiver"
+                type="text"
                 value={receiver}
                 onChange={(e) => setReceiver(e.target.value)}
+                required
               />
             </S.InputGroup>
             <S.InputGroup>
-              <label htmlFor="address">Endereço</label>
+              <label htmlFor="description">Endereço</label>
               <input
+                id="description"
                 type="text"
-                id="address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                required
               />
             </S.InputGroup>
             <S.InputGroup>
               <label htmlFor="city">Cidade</label>
               <input
-                type="text"
                 id="city"
+                type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
+                required
               />
             </S.InputGroup>
             <S.Row>
               <S.InputGroup>
                 <label htmlFor="zipCode">CEP</label>
                 <input
-                  type="text"
                   id="zipCode"
+                  type="text"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
+                  required
                 />
               </S.InputGroup>
               <S.InputGroup>
                 <label htmlFor="number">Número</label>
                 <input
-                  type="text"
                   id="number"
+                  type="number"
                   value={number}
                   onChange={(e) => setNumber(e.target.value)}
+                  required
                 />
               </S.InputGroup>
             </S.Row>
             <S.InputGroup>
               <label htmlFor="complement">Complemento (opcional)</label>
               <input
-                type="text"
                 id="complement"
+                type="text"
                 value={complement}
                 onChange={(e) => setComplement(e.target.value)}
               />
             </S.InputGroup>
-
-            <S.Button onClick={proceedToPayment}>
-              Continuar com o pagamento
-            </S.Button>
-            <S.Button onClick={() => setStep('cart')}>
-              Voltar para o carrinho
-            </S.Button>
-          </>
+            {errorMessage && <S.Message>{errorMessage}</S.Message>}
+            <div className="margin-top">
+              <S.Button type="submit">Continuar com o pagamento</S.Button>
+              <S.Button type="button" onClick={() => setStep('cart')}>
+                Voltar para o carrinho
+              </S.Button>
+            </div>
+          </S.FormContainer>
         )}
 
         {step === 'payment' && (
-          <>
-            <h3>Pagamento - Valor a pagar R$ {getTotalPrice().toFixed(2)}</h3>
+          <S.FormContainer onSubmit={handleCheckout}>
+            <S.Title>
+              Pagamento - Valor a pagar R${' '}
+              {getTotalPrice().toFixed(2).replace('.', ',')}
+            </S.Title>
             <S.InputGroup>
-              <label htmlFor="cardOwner">Nome no cartão</label>
+              <label htmlFor="cardName">Nome no cartão</label>
               <input
+                id="cardName"
                 type="text"
-                id="cardOwner"
-                value={cardOwner}
-                onChange={(e) => setCardOwner(e.target.value)}
+                value={cardName}
+                onChange={(e) => setCardName(e.target.value)}
+                required
               />
             </S.InputGroup>
             <S.Row>
-              <S.InputGroup>
+              <S.InputGroup maxWidth="228px">
                 <label htmlFor="cardNumber">Número do cartão</label>
                 <input
-                  type="text"
                   id="cardNumber"
+                  type="text"
                   value={cardNumber}
                   onChange={(e) => setCardNumber(e.target.value)}
+                  required
                 />
               </S.InputGroup>
-              <S.InputGroup>
-                <label htmlFor="cardCvv">CVV</label>
+              <S.InputGroup maxWidth="87px">
+                <label htmlFor="cardCode">CVV</label>
                 <input
-                  type="text"
-                  id="cardCvv"
-                  value={cardCvv}
-                  onChange={(e) => setCardCvv(e.target.value)}
+                  id="cardCode"
+                  type="number"
+                  value={cardCode}
+                  onChange={(e) => setCardCode(e.target.value)}
+                  required
                 />
               </S.InputGroup>
             </S.Row>
@@ -211,56 +281,55 @@ const Cart = () => {
               <S.InputGroup>
                 <label htmlFor="expiresMonth">Mês de vencimento</label>
                 <input
-                  type="text"
                   id="expiresMonth"
+                  type="number"
                   value={expiresMonth}
                   onChange={(e) => setExpiresMonth(e.target.value)}
+                  required
                 />
               </S.InputGroup>
               <S.InputGroup>
                 <label htmlFor="expiresYear">Ano de vencimento</label>
                 <input
-                  type="text"
                   id="expiresYear"
+                  type="number"
                   value={expiresYear}
                   onChange={(e) => setExpiresYear(e.target.value)}
+                  required
                 />
               </S.InputGroup>
             </S.Row>
-
-            <S.Button onClick={finishOrder}>Finalizar pagamento</S.Button>
-            <S.Button onClick={() => setStep('delivery')}>
-              Voltar para a edição de endereço
-            </S.Button>
-          </>
+            {errorMessage && <S.Message>{errorMessage}</S.Message>}
+            <div className="margin-top">
+              <S.Button type="submit" disabled={isLoading}>
+                {isLoading ? 'Finalizando...' : 'Finalizar pagamento'}
+              </S.Button>
+              <S.Button type="button" onClick={() => setStep('delivery')}>
+                Voltar para a edição de endereço
+              </S.Button>
+            </div>
+          </S.FormContainer>
         )}
 
-        {step === 'success' && (
+        {step === 'confirmation' && (
           <>
-            <h3>Pedido realizado com sucesso!</h3>
-            <p>
-              Estamos felizes em informar que seu pedido já está sendo
-              processado e será entregue em breve.
-            </p>
-            <p>
-              Lembre-se de que a higienização das mãos é importante antes de
-              saborear sua refeição!
-            </p>
-            <p style={{ marginTop: '16px' }}>Obrigado pela preferência!</p>
-
-            <S.Button
-              onClick={() => {
-                dispatch(setOpen(false))
-                setStep('cart')
-              }}
-              style={{ marginTop: '24px' }}
-            >
+            <S.Title>Pedido realizado - {data?.orderId}</S.Title>
+            <S.Message>
+              Estamos felizes em informar que seu pedido já está em processo de
+              preparação e, em breve, será entregue no endereço fornecido.
+            </S.Message>
+            <S.Message>
+              Gostaríamos de ressaltar que nossa equipe está empenhada em
+              garantir uma experiência agradável. Esperamos que desfrute da sua
+              refeição!
+            </S.Message>
+            <S.Button type="button" onClick={handleFinish}>
               Concluir
             </S.Button>
           </>
         )}
-      </S.Sidebar>
-    </S.CartContainer>
+      </S.CartContainer>
+    </>
   )
 }
 

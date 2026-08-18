@@ -1,7 +1,7 @@
 import styled from 'styled-components'
 
 export const Produto = styled.div`
-  background-color: #fff;
+  background-color: #ffffff;
   color: #e66767;
   border: 1px solid #e66767;
   position: relative;
@@ -13,6 +13,7 @@ export const Produto = styled.div`
     width: 100%;
     height: 217px;
     object-fit: cover;
+    display: block;
   }
 `
 
@@ -35,7 +36,7 @@ export const Conteudo = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 16px;
   }
 
   h3 {
@@ -55,16 +56,17 @@ export const Conteudo = styled.div`
     font-size: 14px;
     line-height: 22px;
     margin-bottom: 16px;
+    display: block;
   }
 
   a {
     background-color: #e66767;
     color: #ffebd9;
     text-decoration: none;
-    padding: 4px 8px;
+    padding: 4px 6px;
     font-weight: bold;
     font-size: 14px;
     display: inline-block;
-    text-align: center;
+    align-self: flex-start;
   }
 `

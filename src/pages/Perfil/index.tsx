@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux'
 import { adicionar, setOpen } from '../../store/reducers/carrinho'
 import { useGetRestaurantesQuery, Prato } from '../../services/api'
 
-import Header from '../../components/Header'
+import HeaderPerfil from '../../components/HeaderPerfil'
 import Banner from '../../components/Banner'
 import * as S from './styles'
 
@@ -24,77 +24,90 @@ const Perfil = () => {
     setModalIsOpen(false)
   }
 
+  const getDescricao = (text: string) => {
+    if (text.length > 160) {
+      return text.slice(0, 157) + '...'
+    }
+    return text
+  }
+
   if (isLoading) {
     return (
-      <div className="container" style={{ padding: '40px' }}>
-        <h3>Carregando cardápio...</h3>
-      </div>
+      <>
+        <HeaderPerfil />
+        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+          <h3>Carregando restaurante...</h3>
+        </div>
+      </>
     )
   }
 
   if (!restaurante) {
     return (
-      <div className="container" style={{ padding: '40px' }}>
-        <h3>Restaurante não encontrado</h3>
-      </div>
+      <>
+        <HeaderPerfil />
+        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+          <h3>Restaurante não encontrado</h3>
+        </div>
+      </>
     )
   }
 
   return (
     <>
-      <Header />
+      <HeaderPerfil />
       <Banner
         capa={restaurante.capa}
         tipo={restaurante.tipo}
         titulo={restaurante.titulo}
       />
 
-      <div className="container" style={{ marginTop: '56px' }}>
+      <div className="container">
         <S.List>
-          {restaurante.cardapio && restaurante.cardapio.length > 0 ? (
-            restaurante.cardapio.map((prato: Prato) => (
-              <S.Card key={prato.id}>
+          {restaurante.cardapio?.map((prato: Prato) => (
+            <li key={prato.id}>
+              <S.Card>
                 <img src={prato.foto} alt={prato.nome} />
-                <div style={{ padding: '8px' }}>
-                  <h3>{prato.nome}</h3>
-                  <p>{prato.descricao}</p>
-                  <button
-                    onClick={() => {
-                      setProductModal(prato)
-                      setModalIsOpen(true)
-                    }}
-                  >
-                    Adicionar ao carrinho
-                  </button>
-                </div>
+                <h3>{prato.nome}</h3>
+                <p>{getDescricao(prato.descricao)}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProductModal(prato)
+                    setModalIsOpen(true)
+                  }}
+                >
+                  Mais detalhes
+                </button>
               </S.Card>
-            ))
-          ) : (
-            <p>Nenhum produto cadastrado neste cardápio.</p>
-          )}
+            </li>
+          ))}
         </S.List>
       </div>
 
       {modalIsOpen && productModal && (
-        <S.Modal className="is-visible">
-          <S.ModalContent className="container">
-            <img src={productModal.foto} alt={productModal.nome} />
-            <div>
-              <h4>{productModal.nome}</h4>
-              <p>{productModal.descricao}</p>
-              <p>Porção: {productModal.porcao}</p>
-              <button onClick={() => addToCart(productModal)}>
-                Adicionar ao carrinho - R$ {productModal.preco.toFixed(2)}
-              </button>
-            </div>
+        <S.Modal>
+          <div className="overlay" onClick={() => setModalIsOpen(false)}></div>
+          <S.ModalContent>
             <span
               className="close-button"
               onClick={() => setModalIsOpen(false)}
             >
-              X
+              ✕
             </span>
+            <img src={productModal.foto} alt={productModal.nome} />
+            <div>
+              <h4>{productModal.nome}</h4>
+              <p>{productModal.descricao}</p>
+              <p style={{ marginBottom: '16px' }}>
+                <b>Serve:</b> {productModal.porcao}
+              </p>
+              <button type="button" onClick={() => addToCart(productModal)}>
+                Adicionar ao carrinho - R${' '}
+                {productModal.preco.toFixed(2).replace('.', ',')}
+              </button>
+            </div>
           </S.ModalContent>
-          <div className="overlay" onClick={() => setModalIsOpen(false)}></div>
         </S.Modal>
       )}
     </>

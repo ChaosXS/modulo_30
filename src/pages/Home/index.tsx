@@ -1,15 +1,19 @@
-import { useGetRestaurantesQuery } from '../../services/api'
 import Header from '../../components/Header'
-import Produtos from '../../components/Produtos'
+import Produto from '../../components/Produto'
+import { useGetRestaurantesQuery } from '../../services/api'
+import * as S from './styles'
 
 const Home = () => {
   const { data: restaurantes, isLoading } = useGetRestaurantesQuery()
 
   if (isLoading) {
     return (
-      <div className="container">
-        <h3>Carregando...</h3>
-      </div>
+      <>
+        <Header />
+        <div className="container" style={{ padding: '80px 0', textAlign: 'center' }}>
+          <h3>Carregando restaurantes...</h3>
+        </div>
+      </>
     )
   }
 
@@ -17,7 +21,15 @@ const Home = () => {
     <>
       <Header />
       <div className="container">
-        <Produtos produtos={restaurantes || []} />
+        <S.ListContainer>
+          {restaurantes && restaurantes.length > 0 ? (
+            restaurantes.map((restaurante) => (
+              <Produto key={restaurante.id} produto={restaurante} />
+            ))
+          ) : (
+            <h3>Nenhum restaurante encontrado.</h3>
+          )}
+        </S.ListContainer>
       </div>
     </>
   )

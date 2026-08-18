@@ -1,26 +1,26 @@
 import styled from 'styled-components'
 
-export const Container = styled.main`
-  padding: 40px 0;
-`
-
 export const List = styled.ul`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 32px;
+  margin-top: 56px;
+  margin-bottom: 120px;
+  list-style: none;
+  padding: 0;
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
 `
 
-export const Card = styled.li`
+export const Card = styled.div`
   background-color: #e66767;
   color: #ffebd9;
   padding: 8px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  height: 100%;
 
   img {
     width: 100%;
@@ -29,8 +29,8 @@ export const Card = styled.li`
   }
 
   h3 {
-    font-weight: bold;
     font-size: 16px;
+    font-weight: 900;
     margin-top: 8px;
     margin-bottom: 8px;
   }
@@ -38,17 +38,19 @@ export const Card = styled.li`
   p {
     font-size: 14px;
     line-height: 22px;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
+    flex-grow: 1;
   }
 
   button {
     background-color: #ffebd9;
     color: #e66767;
     border: none;
-    padding: 8px;
-    font-weight: bold;
-    cursor: pointer;
     width: 100%;
+    padding: 4px 0;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
   }
 `
 
@@ -58,14 +60,10 @@ export const Modal = styled.div`
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
-  display: none;
+  z-index: 100;
+  display: flex;
   align-items: center;
   justify-content: center;
-
-  &.is-visible {
-    display: flex;
-  }
 
   .overlay {
     position: absolute;
@@ -78,41 +76,53 @@ export const Modal = styled.div`
 `
 
 export const ModalContent = styled.div`
-  position: relative;
-  z-index: 1;
   background-color: #e66767;
-  color: #ffebd9;
+  color: #ffffff;
   padding: 32px;
+  position: relative;
+  z-index: 101;
   display: flex;
   gap: 24px;
   max-width: 1024px;
   width: 100%;
 
-  img {
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+
+  > img {
     width: 280px;
     height: 280px;
     object-fit: cover;
   }
 
-  h4 {
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 16px;
-  }
+  div {
+    display: flex;
+    flex-direction: column;
 
-  p {
-    font-size: 14px;
-    line-height: 22px;
-    margin-bottom: 16px;
-  }
+    h4 {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
 
-  button {
-    background-color: #ffebd9;
-    color: #e66767;
-    border: none;
-    padding: 8px;
-    font-weight: bold;
-    cursor: pointer;
+    p {
+      font-size: 14px;
+      line-height: 22px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      background-color: #ffebd9;
+      color: #e66767;
+      border: none;
+      padding: 4px 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      align-self: flex-start;
+      margin-top: auto;
+    }
   }
 
   .close-button {
@@ -120,7 +130,8 @@ export const ModalContent = styled.div`
     top: 8px;
     right: 8px;
     cursor: pointer;
+    font-size: 16px;
+    color: #fff;
     font-weight: bold;
-    font-size: 18px;
   }
 `

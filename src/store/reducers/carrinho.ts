@@ -1,11 +1,8 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Restaurante } from '../../services/api'
-
-// Definimos que o item é UM elemento do cardápio
-type PedidoItem = Restaurante['cardapio'][number]
+import { Prato } from '../../services/api'
 
 type CarrinhoState = {
-  itens: PedidoItem[] // Agora é uma lista simples de itens
+  itens: Prato[]
   isOpen: boolean
 }
 
@@ -18,7 +15,7 @@ const carrinhoSlice = createSlice({
   name: 'carrinho',
   initialState,
   reducers: {
-    adicionar: (state, action: PayloadAction<PedidoItem>) => {
+    adicionar: (state, action: PayloadAction<Prato>) => {
       state.itens.push(action.payload)
     },
     remover: (state, action: PayloadAction<number>) => {
@@ -34,4 +31,4 @@ const carrinhoSlice = createSlice({
 })
 
 export const { adicionar, remover, setOpen, limpar } = carrinhoSlice.actions
-export default carrinhoSlice.reducer
+export default carrinhoSlice.reducer 
