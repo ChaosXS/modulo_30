@@ -56,6 +56,32 @@ const Cart = () => {
       )
       return
     }
+
+    if (zipCode.length !== 8) {
+      setErrorMessage('O CEP deve conter exatamente 8 dígitos.')
+      return
+    }
+
+    const apenasNumeros = /^\d+$/
+    if (apenasNumeros.test(receiver)) {
+      setErrorMessage(
+        'O campo "Quem vai receber" não pode conter apenas números.'
+      )
+      return
+    }
+
+    if (apenasNumeros.test(description)) {
+      setErrorMessage(
+        'O campo "Endereço" deve conter o nome da rua/bairro e não apenas números.'
+      )
+      return
+    }
+
+    if (apenasNumeros.test(city)) {
+      setErrorMessage('O campo "Cidade" não pode conter apenas números.')
+      return
+    }
+
     setErrorMessage('')
     setStep('payment')
   }
@@ -70,6 +96,38 @@ const Cart = () => {
       !expiresYear
     ) {
       setErrorMessage('Por favor, preencha todos os campos do cartão.')
+      return
+    }
+
+    const apenasNumeros = /^\d+$/
+    if (apenasNumeros.test(cardName)) {
+      setErrorMessage(
+        'O campo "Nome no cartão" não pode conter apenas números.'
+      )
+      return
+    }
+
+    if (cardNumber.length < 13 || cardNumber.length > 19) {
+      setErrorMessage(
+        'O número do cartão é inválido (deve ter entre 13 e 19 dígitos).'
+      )
+      return
+    }
+
+    if (cardCode.length < 3 || cardCode.length > 4) {
+      setErrorMessage('O CVV deve conter 3 ou 4 dígitos.')
+      return
+    }
+
+    const mes = Number(expiresMonth)
+    if (mes < 1 || mes > 12) {
+      setErrorMessage('Mês de vencimento inválido (digite de 1 a 12).')
+      return
+    }
+
+    const ano = Number(expiresYear)
+    if (ano < 2026) {
+      setErrorMessage('Ano de vencimento inválido ou cartão expirado.')
       return
     }
 
@@ -270,7 +328,7 @@ const Cart = () => {
                 <label htmlFor="cardCode">CVV</label>
                 <input
                   id="cardCode"
-                  type="number"
+                  type="text"
                   value={cardCode}
                   onChange={(e) => setCardCode(e.target.value)}
                   required
