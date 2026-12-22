@@ -1,3 +1,22 @@
+# Loja — React, Redux e rotas
+
+![React](https://img.shields.io/badge/React-7C3AED?style=for-the-badge&logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-7C3AED?style=for-the-badge&logo=typescript&logoColor=white) ![Redux](https://img.shields.io/badge/Redux-7C3AED?style=for-the-badge&logo=redux&logoColor=white) ![Styled Components](https://img.shields.io/badge/Styled%20Components-7C3AED?style=for-the-badge&logo=styledcomponents&logoColor=white)
+
+Projeto de estudo de interface de loja com páginas inicial e de perfil, navegação React Router, estado global Redux e componente de carrinho. As dependências também incluem Formik e Yup.
+
+## Executar localmente
+
+```bash
+npm install
+npm start
+```
+
+Use `npm run build` para gerar o build e `npm test` para executar os testes configurados. A execução ainda não foi validada nesta revisão.
+
+---
+
+## Documentação original da base do exercício
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
